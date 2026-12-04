@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Findability Assessment | CORXIT&trade; (operator)</title>
+<link rel="icon" type="image/png" href="assets/img/corxit-icon-512.png">
+<style>
+  :root{--bg:#0D0E10;--raised:#17181B;--line:#2A2C30;--w:#fff;--soft:rgba(255,255,255,.78);--faint:rgba(255,255,255,.5);--orange:#FF7A1A;--pass:#2FB86A;--fail:#FF5252;--warn:#E0A83C;--unk:#8a8f98}
+  *{box-sizing:border-box}
+  body{font-family:Inter,system-ui,sans-serif;max-width:900px;margin:0 auto;padding:0 16px 80px;color:var(--soft);background:var(--bg);line-height:1.5}
+  .bar{display:flex;align-items:center;gap:10px;padding:20px 0 16px;border-bottom:1px solid var(--line);margin-bottom:20px}
+  .bar img{height:24px}.bar span{font:500 12px/1 ui-monospace,monospace;letter-spacing:.06em;color:var(--faint);text-transform:uppercase}
+  .bar a.back{margin-left:auto;color:var(--faint);font-size:13px}
+  h1{color:var(--w);font-size:1.5rem;margin:0 0 6px}h2{color:var(--w);font-size:1.1rem;margin:28px 0 8px}h3{color:var(--w);font-size:1rem;margin:18px 0 6px}
+  p.sub{margin:0 0 14px;font-size:14px;max-width:680px}
+  a{color:var(--orange)}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}
+  .tabs button{background:var(--raised);color:var(--soft);border:1px solid var(--line);border-radius:6px;padding:9px 14px;font:600 14px system-ui;cursor:pointer}
+  .tabs button.on{background:var(--orange);color:#111;border-color:var(--orange)}
+  .pane{display:none}.pane.on{display:block}
+  input,select,textarea{background:var(--raised);color:var(--w);border:1px solid var(--line);border-radius:6px;padding:9px 10px;font:inherit;font-size:15px;max-width:100%}
+  input[type=text],input[type=url],textarea{width:100%}
+  label{display:block;font-size:13px;color:var(--faint);margin:10px 0 4px}
+  .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:150px}
+  button.go{background:var(--orange);color:#111;border:0;border-radius:6px;padding:10px 18px;font:700 15px system-ui;cursor:pointer}
+  button.alt{background:var(--raised);color:var(--w);border:1px solid var(--line);border-radius:6px;padding:9px 14px;font:600 14px system-ui;cursor:pointer}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .chip{padding:5px 10px;border-radius:999px;border:1px solid var(--line);font-size:13px;color:var(--w)}
+  .v{display:inline-block;min-width:74px;text-align:center;font:700 11px/1 ui-monospace,monospace;letter-spacing:.04em;padding:5px 6px;border-radius:4px;border:1px solid currentColor}
+  .PASS{color:var(--pass)}.FAIL,.ERROR{color:var(--fail)}.WARNING{color:var(--warn)}.UNKNOWN,.SKIPPED,.BLOCKED{color:var(--unk)}
+  .f{background:var(--raised);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:8px 0}
+  .f .t{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}.f .t b{color:var(--w);flex:1;min-width:180px}
+  .f .e{font-size:14px;margin-top:6px;word-break:break-word}.f .fix{font-size:13px;color:var(--faint);margin-top:6px}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}th,td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top;word-break:break-word}th{color:var(--faint);font-weight:600}
+  .box{background:var(--raised);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:10px 0;font-size:14px}
+  .note{font-size:13px;color:var(--faint)}
+  .err{color:var(--fail);margin:12px 0}
+  .scroll{overflow-x:auto}
+  .sheet td select{width:100%;min-width:120px}.sheet td input{min-width:90px}
+  .kpi{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.kpi div{background:var(--raised);border:1px solid var(--line);border-radius:8px;padding:10px 14px;min-width:150px}.kpi b{display:block;color:var(--w);font-size:1.3rem}.kpi span{font-size:12px;color:var(--faint)}
+  ul.l{margin:6px 0 6px 18px;padding:0}
+</style>
+</head>
+<body>
+<div class="bar"><img src="assets/img/corxit-logo.svg" alt="CORXIT"><span>Findability assessment &middot; operator</span><a class="back" href="/">&larr; 9-check audit</a></div>
+<h1>Findability assessment</h1>
+<p class="sub">Internal tool. Everything here uses public information only: no passwords, no accounts, no paid services. It reports what was observed, labels what could not be tested, and does not promise rankings, recommendations or sales. The original 9-check audit is unchanged.</p>
+
+<div class="tabs" role="tablist">
+  <button class="on" data-p="p1">Levels 1&ndash;2 &middot; automatic</button>
+  <button data-p="p3">Level 3 &middot; local search sheet</button>
+  <button data-p="p4">Level 4 &middot; AI assistants sheet</button>
+  <button data-p="p5">Level 5 &middot; commercial</button>
+  <button data-p="p6">Save &middot; export &middot; compare</button>
+</div>
+
+<div class="pane on" id="p1">
+  <label for="u">Business website (one address)</label>
+  <div class="row"><input type="url" id="u" placeholder="https://example.com/"><button class="go" id="run" style="flex:0 0 auto">Run deeper check</button></div>
+  <p class="note">Takes about 10 seconds. Checks the page, robots.txt for named crawlers, simulated crawler visits, sitemap, up to 12 internal links, structured data against the visible page, and identity details across pages. Page content is read as raw HTML; JavaScript-built content is not seen.</p>
+  <div id="out"></div>
+</div>
+
+<div class="pane" id="p3">
+  <h2>Level 3 &middot; Does the business show up in local search, ZIP by ZIP?</h2>
+  <p class="sub">There is no free automatic way to do this fairly, and search results cannot be collected automatically without breaking the rules of the search engines. So this is a guided sheet: it builds the exact searches, you run each one in a private window with the location set, and record what you see. The sheet computes the rates with the sample size shown. Ads are recorded separately from organic results. Searching a ZIP in the text is a different test from being physically in that ZIP.</p>
+  <div class="row"><div><label>Business name</label><input type="text" id="bn" placeholder="Business name"></div><div><label>City, state</label><input type="text" id="bc" placeholder="Fort Lauderdale, FL"></div></div>
+  <label>Confirmed services (comma-separated; only what the business actually offers)</label><input type="text" id="sv" placeholder="mobile truck window tinting, residential sliding door tinting">
+  <label>ZIP codes served (comma-separated; a small sample is fine)</label><input type="text" id="zp" placeholder="33301, 33309, 33324">
+  <div class="row"><div><label>Search surfaces to test</label><label style="display:inline;color:var(--soft)"><input type="checkbox" class="sf" value="Organic" checked> Organic</label> &nbsp; <label style="display:inline;color:var(--soft)"><input type="checkbox" class="sf" value="Local pack" checked> Local pack</label> &nbsp; <label style="display:inline;color:var(--soft)"><input type="checkbox" class="sf" value="Maps"> Maps</label></div>
+  <div><label>Depth you will look down to (results)</label><input type="text" id="dp" value="10"></div></div>
+  <p><button class="go" id="b3">Build the sheet</button></p>
+  <div id="s3"></div>
+</div>
+
+<div class="pane" id="p4">
+  <h2>Level 4 &middot; Do AI assistants recommend the business?</h2>
+  <p class="sub">Ask each question below in a fresh chat with each assistant, without naming the business, and record what the answer says. Results from the public chat apps are manual observations, not proof of how the product behaves for everyone. The questions and settings are frozen when you build the sheet so a later run can be compared fairly. The sheet uses the services and city from the Level 3 tab.</p>
+  <div class="row"><div><label>Assistants you will test</label>
+  <label style="display:inline;color:var(--soft)"><input type="checkbox" class="pf" value="ChatGPT" checked> ChatGPT</label> &nbsp;
+  <label style="display:inline;color:var(--soft)"><input type="checkbox" class="pf" value="Gemini" checked> Gemini</label> &nbsp;
+  <label style="display:inline;color:var(--soft)"><input type="checkbox" class="pf" value="Perplexity" checked> Perplexity</label> &nbsp;
+  <label style="display:inline;color:var(--soft)"><input type="checkbox" class="pf" value="Copilot"> Copilot</label> &nbsp;
+  <label style="display:inline;color:var(--soft)"><input type="checkbox" class="pf" value="Grok"> Grok</label> &nbsp;
+  <label style="display:inline;color:var(--soft)"><input type="checkbox" class="pf" value="Claude"> Claude</label></div>
+  <div><label>Repetitions of each question (answers vary)</label><select id="rp"><option>1</option><option selected>2</option><option>3</option></select></div></div>
+  <p><button class="go" id="b4">Build the sheet</button></p>
+  <div id="s4"></div>
+</div>
+
+<div class="pane" id="p5">
+  <h2>Level 5 &middot; Commercial performance</h2>
+  <div class="box"><b style="color:var(--w)">Not assessed from public data.</b> Calls, leads, sales and revenue are private to the business. A prospect is never penalised for keeping them private, and public review counts or traffic estimates are not sales.</div>
+  <p class="sub">What MediaIn360 can measure without anyone's passwords is on its own Found First pages: visits, region (browser time zone), new versus returning visitors, taps on call, text, WhatsApp, directions and the sign-up form, and where each visit came from (tagged links). That is in the private report at <code>/t/report.php</code> on the MediaIn360 site. A tap is not a completed call or a sale. Before-and-after changes do not prove cause.</p>
+  <p class="sub">Owner-supplied totals (qualified leads, confirmed sales, ad spend, margin) belong in the Revenue Reality tool, kept separate: cost per lead = attributable spend &divide; qualified leads, and a ratio with a zero denominator is shown as undefined.</p>
+</div>
+
+<div class="pane" id="p6">
+  <h2>Save, export and compare</h2>
+  <p class="sub">Nothing is stored on a server. Your work is kept in this browser and can be saved to a file. Save a file at the start (the baseline) and again after changes, then load the earlier file to compare.</p>
+  <p><button class="alt" id="xj">Download everything (JSON)</button> <button class="alt" id="xc">Download findings and observations (CSV)</button></p>
+  <label>Load an earlier saved file to compare</label><input type="file" id="cmp" accept=".json,application/json">
+  <div id="cmpout"></div>
+  <p class="note" style="margin-top:16px"><button class="alt" id="clr">Clear this browser's saved work</button></p>
+</div>
+
+<script>
+const $=(s)=>document.querySelector(s), $$=(s)=>[...document.querySelectorAll(s)];
+const esc=(s)=>String(s==null?'':s).replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let STATE={deep:null,inputs:{},l3:[],l4:[],l4c:[],frozen:null};
+function save(){try{localStorage.setItem('corxit_fa',JSON.stringify(STATE))}catch(e){}}
+function load(){try{const s=localStorage.getItem('corxit_fa');if(s)STATE=Object.assign(STATE,JSON.parse(s))}catch(e){}}
+$$('.tabs button').forEach(b=>b.onclick=()=>{$$('.tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');$$('.pane').forEach(p=>p.classList.remove('on'));$('#'+b.dataset.p).classList.add('on')});
+
+/* ---------- Levels 1-2 ---------- */
+function card(f){return `<div class="f"><div class="t"><span class="v ${esc(f.verdict)}">${esc(f.verdict)}</span><b>${esc(f.name)}</b></div><div class="e">${esc(f.evidence)}</div>${f.remediation?`<div class="fix">What to do: ${esc(f.remediation)}</div>`:''}</div>`}
+function renderDeep(r){
+  if(r.error&&!r.findings){return `<div class="err">${esc(r.error)}</div>`}
+  const c=r.counts||{};
+  let h=`<h2>Result for ${esc(r.finalUrl||r.url)}</h2><p class="note">${esc(r.method)} Checked ${esc(new Date(r.dateChecked).toLocaleString())} (${esc(r.dateChecked)} UTC). Rule set: ${esc(r.ruleSet)}.</p>`;
+  h+=`<div class="chips">${Object.keys(c).map(k=>`<span class="chip"><span class="${esc(k)}">${esc(k)}</span> &nbsp;${c[k]}</span>`).join('')}</div>`;
+  if(r.decisionLabels&&r.decisionLabels.length)h+=`<div class="box"><b style="color:var(--w)">Decision labels (none promises results):</b> ${r.decisionLabels.map(esc).join(' &middot; ')}</div>`;
+  const L1=r.findings.filter(f=>f.level===1),L2=r.findings.filter(f=>f.level===2);
+  h+=`<h3>Level 1 &middot; Technical readiness</h3>`+L1.map(card).join('');
+  if(r.crawlers)h+=`<h3>Named crawlers</h3><div class="scroll"><table><tr><th>Crawler</th><th>Used for</th><th>robots.txt says</th><th>Simulated visit</th></tr>${r.crawlers.map(c=>`<tr><td>${esc(c.agent)}</td><td>${esc(c.purpose)}</td><td>${esc(c.declared)}${c.rule?` (${esc(c.rule)})`:''}</td><td>${esc(c.fetchTest||'not tested')}</td></tr>`).join('')}</table></div><p class="note">An allow rule is permission, not proof of crawling or indexing.</p>`;
+  h+=`<h3>Level 2 &middot; Digital identity</h3><div class="box">Match confidence: <b style="color:var(--w)">${esc(r.identity.matchConfidence.level)}</b> &mdash; ${esc(r.identity.matchConfidence.reason)}</div>`+L2.map(card).join('');
+  const m=r.identity.matrix;
+  h+=`<h3>Where each detail was found</h3><div class="scroll"><table><tr><th>Detail</th><th>Value</th><th>Found in</th><th>Page</th></tr>${['names','phones','emails','addresses','profiles'].flatMap(k=>m[k].slice(0,8).map(x=>`<tr><td>${k.slice(0,-1)}</td><td>${esc(x.value)}</td><td>${esc([...new Set(x.seenIn)].join(', '))}</td><td>${esc(x.url)}</td></tr>`)).join('')}</table></div>`;
+  h+=`<h3>Coverage and limits</h3><div class="box">${esc(r.coverage.note)}<ul class="l">${r.limits.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><b style="color:var(--w)">Not assessed here:</b><ul class="l">${r.notAssessed.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+  return h;
+}
+async function runDeep(){
+  let u=$('#u').value.trim(); if(!u)return; if(!/^https?:\/\//i.test(u))u='https://'+u;
+  $('#run').disabled=true;$('#run').textContent='Checking…';$('#out').innerHTML='<p class="note">Working… this takes about 10 seconds.</p>';
+  try{const res=await fetch('/api/deep?url='+encodeURIComponent(u));const j=await res.json();
+    if(!res.ok){$('#out').innerHTML=`<div class="err">${esc(j.error||'The check failed.')}</div>`}
+    else{STATE.deep=j;save();$('#out').innerHTML=renderDeep(j)}
+  }catch(e){$('#out').innerHTML=`<div class="err">The check could not run (${esc(e.message)}). That is not a result about the business.</div>`}
+  $('#run').disabled=false;$('#run').textContent='Run deeper check';
+}
+$('#run').onclick=runDeep;$('#u').addEventListener('keydown',e=>{if(e.key==='Enter')runDeep()});
+
+/* ---------- Level 3 ---------- */
+const csv=(s)=>s.split(',').map(x=>x.trim()).filter(Boolean);
+const L3OPT=['','Present, top 3','Present, within depth','Not found within depth','Ad only (not organic)','Unavailable / could not test'];
+function build3(){
+  const svc=csv($('#sv').value),zips=csv($('#zp').value),surf=$$('.sf:checked').map(x=>x.value),depth=parseInt($('#dp').value,10)||10;
+  STATE.inputs={name:$('#bn').value.trim(),city:$('#bc').value.trim(),services:svc,zips,surfaces:surf,depth};
+  if(!svc.length||!zips.length||!surf.length){$('#s3').innerHTML='<p class="err">Add at least one service, one ZIP code and one surface.</p>';return}
+  const intents=[['generic','{s} {z}'],['near me','{s} near me (location set to ZIP {z})']];
+  const rows=[];svc.forEach(s=>zips.forEach(z=>intents.forEach(([k,t])=>surf.forEach(sf=>rows.push({service:s,zip:z,intent:k,query:t.replace('{s}',s).replace('{z}',z),surface:sf,result:'',competitor:'',url:''})))));
+  STATE.l3=rows;STATE.frozen={built:new Date().toISOString(),note:'Query set frozen at build time. Do not change it mid-comparison; build a new run instead.'};save();render3();
+}
+function rate(n,d){return d?`${Math.round(n*1000/d)/10}%`:'undefined (no eligible results)'}
+function render3(){
+  const rows=STATE.l3;if(!rows.length){$('#s3').innerHTML='';return}
+  const done=rows.filter(r=>r.result),elig=done.filter(r=>!r.result.startsWith('Unavailable')),pres=elig.filter(r=>r.result.startsWith('Present')),top=elig.filter(r=>r.result==='Present, top 3'),un=done.length-elig.length;
+  let h=`<div class="box">Estimated work: <b style="color:var(--w)">${rows.length}</b> searches (${STATE.inputs.services.length} service(s) &times; ${STATE.inputs.zips.length} ZIP(s) &times; 2 phrasings &times; ${STATE.inputs.surfaces.length} surface(s)). Free; it costs only your time. Depth: ${STATE.inputs.depth}. ${esc(STATE.frozen&&STATE.frozen.note||'')}</div>`;
+  h+=`<div class="kpi"><div><b>${rate(pres.length,elig.length)}</b><span>appearance rate (${pres.length} of ${elig.length} eligible)</span></div><div><b>${rate(top.length,elig.length)}</b><span>top-three rate (${top.length} of ${elig.length})</span></div><div><b>${done.length}/${rows.length}</b><span>recorded; ${un} unavailable (left out of the rates, not counted as absent)</span></div></div>`;
+  const by=(k)=>{const m={};rows.forEach(r=>{m[r[k]]=m[r[k]]||{e:0,p:0};if(r.result&&!r.result.startsWith('Unavailable')){m[r[k]].e++;if(r.result.startsWith('Present'))m[r[k]].p++}});return m};
+  const z=by('zip'),sv=by('service'),sf=by('surface');
+  const tbl=(t,m)=>`<table><tr><th>${t}</th><th>Eligible</th><th>Appeared</th><th>Rate</th></tr>${Object.keys(m).map(k=>`<tr><td>${esc(k)}</td><td>${m[k].e}</td><td>${m[k].p}</td><td>${rate(m[k].p,m[k].e)}</td></tr>`).join('')}</table>`;
+  h+=`<div class="scroll">${tbl('ZIP',z)}${tbl('Service',sv)}${tbl('Surface',sf)}</div><p class="note">Small samples show what happened in these searches only. Do not read them as a universal ranking or as what every customer sees.</p>`;
+  h+=`<div class="scroll"><table class="sheet"><tr><th>#</th><th>Search to run</th><th>Surface</th><th>What you saw</th><th>Top competitor seen</th></tr>${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.query)}</td><td>${esc(r.surface)}</td><td><select data-i="${i}" class="r3">${L3OPT.map(o=>`<option${o===r.result?' selected':''}>${esc(o)}</option>`).join('')}</select></td><td><input type="text" data-i="${i}" class="c3" value="${esc(r.competitor)}"></td></tr>`).join('')}</table></div>`;
+  $('#s3').innerHTML=h;
+  $$('.r3').forEach(s=>s.onchange=()=>{STATE.l3[+s.dataset.i].result=s.value;save();render3()});
+  $$('.c3').forEach(s=>s.onchange=()=>{STATE.l3[+s.dataset.i].competitor=s.value;save()});
+}
+$('#b3').onclick=build3;
+
+/* ---------- Level 4 ---------- */
+const L4OPT=['','Explicitly recommended','Mentioned (not recommended)','Cited as a source only','Not named','Ambiguous','Unavailable (refused / failed)'];
+function build4(){
+  const inp=STATE.inputs;if(!inp.services||!inp.services.length||!inp.city){$('#s4').innerHTML='<p class="err">Fill in the business, city and services on the Level 3 tab and build that sheet first.</p>';return}
+  const plat=$$('.pf:checked').map(x=>x.value),reps=parseInt($('#rp').value,10)||1;
+  if(!plat.length){$('#s4').innerHTML='<p class="err">Pick at least one assistant.</p>';return}
+  const loc=inp.city.split(',')[0].trim();
+  const T=['Which businesses provide {s} in {l}?','Who would you recommend for {s} near {l}, and why?','I need {s} in {l}. Who should I call?'];
+  const rows=[];inp.services.forEach(s=>T.forEach((t,ti)=>plat.forEach(p=>{for(let k=1;k<=reps;k++)rows.push({service:s,template:ti+1,prompt:t.replace('{s}',s).replace('{l}',loc),platform:p,rep:k,result:'',error:false,note:''})})));
+  STATE.l4=rows;
+  const ctl=[];plat.forEach(p=>ctl.push({platform:p,prompt:`What can you tell me about ${inp.name} in ${loc}?`,accuracy:'',note:''}));STATE.l4c=ctl;
+  STATE.frozen4={built:new Date().toISOString(),platforms:plat,repetitions:reps,note:'Prompts frozen at build time. The business name is never used in the discovery questions.'};save();render4();
+}
+function render4(){
+  const rows=STATE.l4;if(!rows||!rows.length){$('#s4').innerHTML='';return}
+  const done=rows.filter(r=>r.result),elig=done.filter(r=>!r.result.startsWith('Unavailable')),rec=elig.filter(r=>r.result==='Explicitly recommended'),men=elig.filter(r=>r.result==='Mentioned (not recommended)'||r.result==='Explicitly recommended'),cit=elig.filter(r=>r.result==='Cited as a source only');
+  let h=`<div class="box">Estimated work: <b style="color:var(--w)">${rows.length}</b> questions to ask by hand. Free; it costs only your time. ${esc(STATE.frozen4&&STATE.frozen4.note||'')} Open a new chat for each question and note the date. These are consumer-app observations, not proof of how the product behaves for everyone.</div>`;
+  h+=`<div class="kpi"><div><b>${rate(rec.length,elig.length)}</b><span>recommendation rate (${rec.length} of ${elig.length} eligible)</span></div><div><b>${rate(men.length,elig.length)}</b><span>mention rate incl. recommended (${men.length} of ${elig.length})</span></div><div><b>${rate(cit.length,elig.length)}</b><span>cited-only rate (${cit.length} of ${elig.length})</span></div><div><b>${done.length}/${rows.length}</b><span>recorded; ${done.length-elig.length} unavailable (not counted as absent)</span></div></div>`;
+  const byP={};rows.forEach(r=>{byP[r.platform]=byP[r.platform]||{e:0,r:0};if(r.result&&!r.result.startsWith('Unavailable')){byP[r.platform].e++;if(r.result==='Explicitly recommended')byP[r.platform].r++}});
+  h+=`<div class="scroll"><table><tr><th>Assistant</th><th>Eligible</th><th>Recommended</th><th>Rate</th></tr>${Object.keys(byP).map(k=>`<tr><td>${esc(k)}</td><td>${byP[k].e}</td><td>${byP[k].r}</td><td>${rate(byP[k].r,byP[k].e)}</td></tr>`).join('')}</table></div><p class="note">Answers change from run to run. These rates describe these questions on these days and are not probabilities for all customers.</p>`;
+  h+=`<div class="scroll"><table class="sheet"><tr><th>#</th><th>Assistant</th><th>Ask this (new chat)</th><th>What the answer did</th><th>Factual error about the business?</th></tr>${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.platform)} #${r.rep}</td><td>${esc(r.prompt)}</td><td><select data-i="${i}" class="r4">${L4OPT.map(o=>`<option${o===r.result?' selected':''}>${esc(o)}</option>`).join('')}</select></td><td><input type="checkbox" data-i="${i}" class="e4"${r.error?' checked':''}></td></tr>`).join('')}</table></div>`;
+  h+=`<h3>Branded control questions (checks what assistants say when asked about the business by name)</h3><div class="scroll"><table class="sheet"><tr><th>Assistant</th><th>Ask this</th><th>Was what it said accurate?</th><th>What was wrong (checked claim)</th></tr>${STATE.l4c.map((r,i)=>`<tr><td>${esc(r.platform)}</td><td>${esc(r.prompt)}</td><td><select data-i="${i}" class="a4">${['','Accurate','Partly wrong','Wrong or invented','Unavailable','Does not know the business'].map(o=>`<option${o===r.accuracy?' selected':''}>${esc(o)}</option>`).join('')}</select></td><td><input type="text" data-i="${i}" class="n4" value="${esc(r.note)}"></td></tr>`).join('')}</table></div>`;
+  $('#s4').innerHTML=h;
+  $$('.r4').forEach(s=>s.onchange=()=>{STATE.l4[+s.dataset.i].result=s.value;save();render4()});
+  $$('.e4').forEach(s=>s.onchange=()=>{STATE.l4[+s.dataset.i].error=s.checked;save()});
+  $$('.a4').forEach(s=>s.onchange=()=>{STATE.l4c[+s.dataset.i].accuracy=s.value;save()});
+  $$('.n4').forEach(s=>s.onchange=()=>{STATE.l4c[+s.dataset.i].note=s.value;save()});
+}
+$('#b4').onclick=build4;
+
+/* ---------- export / compare ---------- */
+function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+const cs=(v)=>`"${String(v==null?'':v).replace(/"/g,'""')}"`;
+$('#xj').onclick=()=>dl('findability-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({schema:'corxit-findability/1',exported:new Date().toISOString(),state:STATE},null,2),'application/json');
+$('#xc').onclick=()=>{const L=[['kind','level','id_or_query','name_or_surface','result','evidence_or_note']];
+  if(STATE.deep)STATE.deep.findings.forEach(f=>L.push(['finding',f.level,f.id,f.name,f.verdict,f.evidence]));
+  STATE.l3.forEach(r=>L.push(['observation','3',r.query,r.surface,r.result,r.competitor]));
+  STATE.l4.forEach(r=>L.push(['observation','4',r.prompt,r.platform+' #'+r.rep,r.result+(r.error?' (factual error)':''),'']));
+  STATE.l4c.forEach(r=>L.push(['control','4',r.prompt,r.platform,r.accuracy,r.note]));
+  dl('findability-'+new Date().toISOString().slice(0,10)+'.csv',L.map(r=>r.map(cs).join(',')).join('\n'),'text/csv')};
+function summarize(s){const l3=s.l3||[],e3=l3.filter(r=>r.result&&!r.result.startsWith('Unavailable')),p3=e3.filter(r=>r.result.startsWith('Present')),t3=e3.filter(r=>r.result==='Present, top 3'),l4=s.l4||[],e4=l4.filter(r=>r.result&&!r.result.startsWith('Unavailable')),r4=e4.filter(r=>r.result==='Explicitly recommended');
+  const c={};(s.deep&&s.deep.findings||[]).forEach(f=>c[f.verdict]=(c[f.verdict]||0)+1);
+  return {appear:[p3.length,e3.length],top3:[t3.length,e3.length],rec:[r4.length,e4.length],counts:c}}
+$('#cmp').onchange=(ev)=>{const f=ev.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const old=JSON.parse(rd.result).state;const a=summarize(old),b=summarize(STATE);
+  const pp=(x,y)=>{if(!x[1]||!y[1])return 'cannot compare (no eligible results in one run)';const d=Math.round((y[0]/y[1]-x[0]/x[1])*1000)/10;return `${rate(x[0],x[1])} → ${rate(y[0],y[1])} (${d>=0?'+':''}${d} percentage points; ${x[0]}/${x[1]} then, ${y[0]}/${y[1]} now)`};
+  const keys=[...new Set([...Object.keys(a.counts),...Object.keys(b.counts)])];
+  $('#cmpout').innerHTML=`<div class="box"><b style="color:var(--w)">Comparison</b><ul class="l"><li>Local search appearance: ${esc(pp(a.appear,b.appear))}</li><li>Local search top three: ${esc(pp(a.top3,b.top3))}</li><li>AI recommendation: ${esc(pp(a.rec,b.rec))}</li><li>Technical findings: ${keys.map(k=>`${esc(k)} ${a.counts[k]||0} → ${b.counts[k]||0}`).join('; ')||'none in one of the runs'}</li></ul><p class="note">Only compare runs that used the same questions, places and settings. Before-and-after differences do not prove what caused them, and tiny samples are not statistically certain.</p></div>`}catch(e){$('#cmpout').innerHTML=`<div class="err">That file could not be read as a saved run.</div>`}};rd.readAsText(f)};
+$('#clr').onclick=()=>{if(confirm('Clear everything saved in this browser? Download first if you want to keep it.')){try{localStorage.removeItem('corxit_fa')}catch(e){}location.reload()}};
+
+load();
+if(STATE.deep){$('#out').innerHTML=renderDeep(STATE.deep);if(STATE.deep.url)$('#u').value=STATE.deep.url}
+if(STATE.inputs&&STATE.inputs.services){$('#bn').value=STATE.inputs.name||'';$('#bc').value=STATE.inputs.city||'';$('#sv').value=STATE.inputs.services.join(', ');$('#zp').value=(STATE.inputs.zips||[]).join(', ');$('#dp').value=STATE.inputs.depth||10}
+render3();render4();
+</script>
+</body>
+</html>
