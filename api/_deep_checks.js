@@ -53,6 +53,12 @@ function jsonLd($) {
   return blocks;
 }
 
+// Real robots.txt pattern matching: "*" matches any run of characters, a trailing "$" anchors the end,
+// the longest matching rule wins, and Allow beats Disallow when they are the same length.
+function robotsRegex(pat) {
+  const anchored = /\$$/.test(pat); const body = anchored ? pat.slice(0, -1) : pat;
+  return new RegExp('^' + body.split('*').map((s) => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*') + (anchored ? '$' : ''));
+}
 function robotsFor(groups, agent, path) {
   const a = agent.toLowerCase();
   let g = groups.filter((x) => x.agents.includes(a));
@@ -61,9 +67,9 @@ function robotsFor(groups, agent, path) {
   if (!g.length) return { declared: 'no rule', via: '' };
   let best = null;
   for (const grp of g) for (const r of grp.rules) {
-    if (r.path === '' ) continue;
-    const m = r.path.replace(/\*$/, '');
-    if (path.startsWith(m.split('*')[0]) && (!best || r.path.length > best.path.length || (r.path.length === best.path.length && r.type === 'allow'))) best = r;
+    if (r.path === '') continue;
+    let hit = false; try { hit = robotsRegex(r.path).test(path); } catch { hit = false; }
+    if (hit && (!best || r.path.length > best.path.length || (r.path.length === best.path.length && r.type === 'allow'))) best = r;
   }
   if (!best) return { declared: 'allowed', via };
   return { declared: best.type === 'disallow' ? 'blocked' : 'allowed', via, rule: `${best.type === 'disallow' ? 'Disallow' : 'Allow'}: ${best.path}` };

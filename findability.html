@@ -115,7 +115,7 @@ function load(){try{const s=localStorage.getItem('corxit_fa');if(s)STATE=Object.
 $$('.tabs button').forEach(b=>b.onclick=()=>{$$('.tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');$$('.pane').forEach(p=>p.classList.remove('on'));$('#'+b.dataset.p).classList.add('on')});
 
 /* ---------- Levels 1-2 ---------- */
-function card(f){return `<div class="f"><div class="t"><span class="v ${esc(f.verdict)}">${esc(f.verdict)}</span><b>${esc(f.name)}</b></div><div class="e">${esc(f.evidence)}</div>${f.remediation?`<div class="fix">What to do: ${esc(f.remediation)}</div>`:''}</div>`}
+function card(f){return `<div class="f"><div class="t"><span class="v ${esc(f.verdict)}">${esc(f.verdict)}</span><b>${esc(f.name)}</b></div><div class="e">${esc(f.evidence)}</div>${(f.remediation&&f.verdict!=='PASS')?`<div class="fix">What to do: ${esc(f.remediation)}</div>`:''}</div>`}
 function renderDeep(r){
   if(r.error&&!r.findings){return `<div class="err">${esc(r.error)}</div>`}
   const c=r.counts||{};

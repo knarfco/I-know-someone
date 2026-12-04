@@ -63,3 +63,14 @@ test('the original nine checks are unchanged', () => {
   const $ = require('cheerio').load(GOOD);
   assert.strictEqual(audit.checks.checkH1($).verdict, 'PASS');
 });
+test('robots wildcard rules only block what they actually match', () => {
+  const p = D.parseRobots('User-agent: *\nDisallow: /*/wcb/wcb\nDisallow: /*.pdf$\nAllow: /private/ok\nDisallow: /private');
+  const f = (path) => D.robotsFor(p.groups, 'GPTBot', path).declared;
+  assert.strictEqual(f('/'), 'allowed');
+  assert.strictEqual(f('/about/'), 'allowed');
+  assert.strictEqual(f('/x/wcb/wcb'), 'blocked');
+  assert.strictEqual(f('/menu.pdf'), 'blocked');
+  assert.strictEqual(f('/menu.pdf?x=1'), 'allowed');
+  assert.strictEqual(f('/private/ok'), 'allowed');
+  assert.strictEqual(f('/private/other'), 'blocked');
+});

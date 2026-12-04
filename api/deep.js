@@ -5,7 +5,7 @@ const cheerio = require('cheerio');
 const { safeFetch, assertPublicUrl, UA } = require('./_safe');
 const D = require('./_deep_checks');
 
-const BUDGET_MS = 8500;
+const BUDGET_MS = 15000;
 const CRAWL_MAX = 12;
 
 const F = (id, level, name, verdict, severity, evidence, remediation) => ({ id, level, name, verdict, severity, evidence, remediation: remediation || '' });
@@ -59,54 +59,56 @@ async function assess(rawUrl) {
   const $ = a.facts.$;
   const path = new URL(page.url).pathname || '/';
 
-  // robots.txt per named crawler (declared permission), then simulated fetches (actual behaviour)
-  const rob = await safeFetch(origin + '/robots.txt', { timeout: 3000, accept: 'text/plain,*/*', maxBytes: 300000 });
+  // Stage A runs in parallel: robots.txt, simulated crawler visits, and a bounded crawl of internal links
+  const links = new Map();
+  $('a[href]').each((i, el) => { const h = $(el).attr('href') || ''; if (/^(mailto:|tel:|sms:|javascript:|#)/i.test(h)) return; try { const u = new URL(h, page.url); u.hash = ''; if (u.origin === origin && !/\.(pdf|jpg|jpeg|png|gif|webp|svg|zip|mp4|css|js)$/i.test(u.pathname)) links.set(u.toString(), 1); } catch {} });
+  links.delete(page.url);
+  const queue = [...links.keys()].slice(0, CRAWL_MAX);
+  const crawled = [];
+  const crawlJob = (async () => {
+    let idx = 0;
+    await Promise.all(Array.from({ length: 6 }, async () => {
+      while (idx < queue.length && Date.now() < deadline - 1500) {
+        const u = queue[idx++];
+        const r = await safeFetch(u, { timeout: 4000, maxBytes: 400000 });
+        if (!r.ok) { crawled.push({ url: u, error: r.error }); continue; }
+        const c$ = cheerio.load(r.text);
+        crawled.push({ url: u, status: r.status, finalUrl: r.url, hops: r.chain.length - 1, title: (c$('title').first().text() || '').replace(/\s+/g, ' ').trim(), h1s: c$('h1').length, canonical: c$('link[rel="canonical"]').attr('href') || '', noindex: /noindex/i.test((c$('meta[name="robots"]').attr('content') || '') + ' ' + (r.headers['x-robots-tag'] || '')), $: c$, text: D.visibleText(c$), org: null });
+      }
+    }));
+  })();
+  const simJob = Promise.all([['Googlebot', 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)'], ['GPTBot', 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.1; +https://openai.com/gptbot)'], ['ClaudeBot', 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)']].map(async ([agent, uaStr]) => {
+    const r = await safeFetch(page.url, { timeout: 5000, ua: uaStr, maxBytes: 20000 });
+    return { agent, result: r.ok ? `HTTP ${r.status}` : r.error, ok: r.ok && r.status === 200, timedOut: !r.ok && /timed out/.test(r.error || '') };
+  }));
+  const [rob, sims] = await Promise.all([safeFetch(origin + '/robots.txt', { timeout: 4000, accept: 'text/plain,*/*', maxBytes: 300000 }), simJob, crawlJob]);
   let parsed = { groups: [], sitemaps: [] }; let robotsNote;
   if (rob.ok && rob.status === 200) { parsed = D.parseRobots(rob.text); robotsNote = `robots.txt found (${rob.text.split('\n').length} lines).`; }
   else if (rob.ok && rob.status === 404) robotsNote = 'No robots.txt (404): nothing is blocked by it.';
   else robotsNote = `robots.txt could not be read (${rob.ok ? 'HTTP ' + rob.status : rob.error}).`;
   const crawlers = D.CRAWLERS.map((c) => ({ ...c, ...(rob.ok && rob.status === 200 ? D.robotsFor(parsed.groups, c.agent, path) : { declared: rob.ok && rob.status === 404 ? 'no rule' : 'unknown', via: '' }) }));
   const blockedDecl = crawlers.filter((c) => c.declared === 'blocked');
-  const sims = []; 
-  for (const [agent, uaStr] of [['Googlebot', 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)'], ['GPTBot', 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.1; +https://openai.com/gptbot)'], ['ClaudeBot', 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)']]) {
-    if (Date.now() > deadline) break;
-    const r = await safeFetch(page.url, { timeout: 3000, ua: uaStr, maxBytes: 20000 });
-    sims.push({ agent, result: r.ok ? `HTTP ${r.status}` : r.error });
-  }
   crawlers.forEach((c) => { const s = sims.find((x) => x.agent === c.agent); if (s) c.fetchTest = s.result; });
   findings.push(F('robots_named', 1, 'robots.txt rules for named crawlers', !rob.ok ? 'UNKNOWN' : blockedDecl.length ? 'FAIL' : 'PASS', blockedDecl.length ? 'high' : 'low', `${robotsNote} ${blockedDecl.length ? 'Blocked for this page: ' + blockedDecl.map((c) => `${c.agent} (${c.rule})`).join(', ') + '.' : 'No named crawler is disallowed from this page.'} An allow rule shows permission only; it does not prove a crawler visits or indexes the page.`, blockedDecl.length ? 'Remove the Disallow rule for any crawler you want to find the page.' : ''));
-  const diff = sims.filter((s) => /HTTP (401|403|406|429|503)/.test(s.result));
-  findings.push(F('crawler_fetch', 1, 'Pages open for simulated crawler visits', sims.length === 0 ? 'UNKNOWN' : diff.length ? 'WARNING' : 'PASS', diff.length ? 'medium' : 'low', sims.length ? `Simulated by user-agent name only: ${sims.map((s) => `${s.agent}: ${s.result}`).join('; ')}. Protection that verifies crawlers by network address is not tested here.` : 'Not run (time budget).', diff.length ? 'The site answers some crawler names with a refusal. If a firewall or bot protection is on, make sure the crawlers you want are allowed.' : ''));
+  const refused = sims.filter((s) => /HTTP (401|403|406|429|503)/.test(s.result));
+  const slow = sims.filter((s) => s.timedOut);
+  findings.push(F('crawler_fetch', 1, 'Pages open for simulated crawler visits', refused.length ? 'WARNING' : slow.length ? 'WARNING' : 'PASS', refused.length || slow.length ? 'medium' : 'low', `Simulated by user-agent name only: ${sims.map((s) => `${s.agent}: ${s.result}`).join('; ')}. Protection that verifies crawlers by network address is not tested here.${slow.length ? ' A time-out is not proof of blocking (it can also be a slow or busy server), so run it again before drawing a conclusion.' : ''}`, refused.length ? 'The site answers some crawler names with a refusal. If a firewall or bot protection is on, make sure the crawlers you want are allowed.' : slow.length ? 'If it times out again for AI crawler names but not for a normal browser, a firewall or bot protection may be dropping them.' : ''));
 
-  // sitemap
-  const sm = await sitemapUrls(origin, parsed.sitemaps, deadline);
+  // Stage B: sitemap (needs robots.txt) and the free map lookup run together
+  const smJob = sitemapUrls(origin, parsed.sitemaps, deadline + 3000);
+  const sm = await smJob;
   const inMap = sm.urls.some((u) => { try { const x = new URL(u); return x.origin + x.pathname.replace(/\/$/, '') === new URL(page.url).origin + new URL(page.url).pathname.replace(/\/$/, ''); } catch { return false; } });
   findings.push(F('sitemap', 1, 'Sitemap', sm.urls.length === 0 ? 'WARNING' : inMap ? 'PASS' : 'WARNING', 'medium', sm.urls.length ? `${sm.urls.length} address(es) listed (${sm.notes.join('; ')}). This page ${inMap ? 'is' : 'is not'} in the list.` : `No sitemap found (${sm.notes.join('; ') || 'not checked'}).`, sm.urls.length === 0 ? 'Publish /sitemap.xml and list it in robots.txt.' : inMap ? '' : 'Add this page to the sitemap if it should be found.'));
 
-  // bounded crawl of internal links
-  const links = new Map();
-  $('a[href]').each((i, el) => { const h = $(el).attr('href') || ''; if (/^(mailto:|tel:|sms:|javascript:|#)/i.test(h)) return; try { const u = new URL(h, page.url); u.hash = ''; if (u.origin === origin && !/\.(pdf|jpg|jpeg|png|gif|webp|svg|zip|mp4|css|js)$/i.test(u.pathname)) links.set(u.toString(), 1); } catch {} });
-  links.delete(page.url);
-  const queue = [...links.keys()].slice(0, CRAWL_MAX);
-  const crawled = [];
-  let idx = 0;
-  await Promise.all(Array.from({ length: 4 }, async () => {
-    while (idx < queue.length && Date.now() < deadline - 800) {
-      const u = queue[idx++];
-      const r = await safeFetch(u, { timeout: 3000, maxBytes: 400000 });
-      if (!r.ok) { crawled.push({ url: u, error: r.error }); continue; }
-      const c$ = cheerio.load(r.text);
-      crawled.push({ url: u, status: r.status, finalUrl: r.url, hops: r.chain.length - 1, title: (c$('title').first().text() || '').replace(/\s+/g, ' ').trim(), h1s: c$('h1').length, canonical: c$('link[rel="canonical"]').attr('href') || '', noindex: /noindex/i.test((c$('meta[name="robots"]').attr('content') || '') + ' ' + (r.headers['x-robots-tag'] || '')), $: c$, text: D.visibleText(c$), org: null });
-    }
-  }));
   const okPages = crawled.filter((c) => c.status === 200);
   const broken = crawled.filter((c) => c.error || (c.status && c.status >= 400));
   const redirected = crawled.filter((c) => c.hops > 0 && c.status === 200);
   const noidx = okPages.filter((c) => c.noindex);
   const titles = {}; okPages.forEach((c) => { if (c.title) (titles[c.title] = titles[c.title] || []).push(c.url); });
   const dupTitles = Object.entries(titles).filter(([, v]) => v.length > 1);
-  const found = links.size; const coverage = { pagesChecked: crawled.length + 1, linksFound: found + 0, note: found > CRAWL_MAX || crawled.length < queue.length ? `Checked ${crawled.length} of ${found} internal links found on the page (bounded to ${CRAWL_MAX} and ${BUDGET_MS / 1000} seconds). Pages not checked are not assumed fine or broken.` : `Checked all ${crawled.length} internal link(s) found on the page.` };
+  const found = links.size; const coverage = { pagesChecked: crawled.length + 1, linksFound: found, note: crawled.length < found ? `Checked ${crawled.length} of ${found} internal links found on the page (bounded to ${CRAWL_MAX} links and a time limit). Pages not checked are not assumed fine or broken.` : `Checked all ${crawled.length} internal link(s) found on the page.` };
   if (found === 0) findings.push(F('crawl_links', 1, 'Internal links', 'WARNING', 'medium', 'The raw HTML has no internal links to follow. Crawlers that do not run JavaScript would find no other pages from here.', 'Link to the business\'s other pages with normal <a href> links.'));
+  else if (crawled.length === 0) findings.push(F('broken_links', 1, 'Broken internal links', 'UNKNOWN', 'medium', `${found} internal link(s) found, but none could be checked in the time available. Nothing is concluded about them.`, 'Run the check again.'));
   else {
     findings.push(F('broken_links', 1, 'Broken internal links', broken.length ? 'FAIL' : 'PASS', broken.length ? 'high' : 'low', broken.length ? `${broken.length} of ${crawled.length} checked: ${broken.slice(0, 6).map((b) => `${b.url} (${b.error || 'HTTP ' + b.status})`).join('; ')}. A time-out is a failed test, not proof the page is gone.` : `All ${crawled.length} checked internal link(s) answered. ${coverage.note}`, broken.length ? 'Fix or remove the links that fail.' : ''));
     if (redirected.length) findings.push(F('link_redirects', 1, 'Internal links that redirect', 'WARNING', 'low', `${redirected.length} checked link(s) redirect: ${redirected.slice(0, 4).map((r) => `${r.url} → ${r.finalUrl}`).join('; ')}`, 'Link straight to the final address.'));
@@ -118,7 +120,7 @@ async function assess(rawUrl) {
   const idPages = [{ url: page.url, $, text: a.facts.text, org: a.facts.org, h1: a.facts.h1, ogSite: a.facts.ogSite }].concat(okPages.slice(0, 8).map((c) => { const nodes = D.jsonLd(c.$).filter((b) => b.parsed).flatMap((b) => D.flatten(b.parsed)); const org = nodes.find((n) => [].concat(n['@type']).some((t) => /Organization|LocalBusiness/i.test(String(t)))) || null; return { url: c.url, $: c.$, text: c.text, org, h1: c.$('h1').first().text().replace(/\s+/g, ' ').trim(), ogSite: c.$('meta[property="og:site_name"]').attr('content') || '' }; }));
   const id = D.identity(idPages);
   const addr = id.matrix.addresses[0];
-  const osm = addr && Date.now() < deadline + 2500 ? await osmLookup(addr.value) : null;
+  const osm = addr ? await osmLookup(addr.value) : null;
   if (osm) id.findings.push(F('id_osm', 2, 'Address on OpenStreetMap (free public map)', osm.status, 'info', osm.note, ''));
   findings.push(...id.findings);
 
